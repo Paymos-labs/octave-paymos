@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  octave-pkg:
+    name: GNU Octave pkg install & BIST
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/gnu-octave/octave:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build paymos-1.0.0.tar.gz
+        run: |
+          if command -v python3 >/dev/null 2>&1; then
+            python3 scripts/build_tarball.py --output paymos-1.0.0.tar.gz
+          else
+            rm -rf /tmp/paymos-stage
+            mkdir -p /tmp/paymos-stage/paymos
+            cp -R DESCRIPTION INDEX COPYING NEWS README.md SECURITY.md doc inst /tmp/paymos-stage/paymos/
+            tar -czf paymos-1.0.0.tar.gz -C /tmp/paymos-stage paymos
+          fi
+          sha256sum paymos-1.0.0.tar.gz
+
+      - name: Install, load, and test paymos package in GNU Octave
+        run: |
+          octave-cli --eval '
+            pkg ("install", "paymos-1.0.0.tar.gz");
+            pkg ("load", "paymos");
+            pkg ("test", "paymos");
+            info = pkg ("list", "paymos");
+            pkg_dir = info{1}.dir;
+            files = dir (fullfile (pkg_dir, "*.m"));
+            pass = 0;
+            total = 0;
+            for i = 1:numel (files)
+              fpath = fullfile (pkg_dir, files(i).name);
+              [p, n] = test (fpath, "quiet");
+              printf ("  %-28s %d/%d\n", files(i).name, p, n);
+              pass = pass + p;
+              total = total + n;
+            endfor
+            printf ("TOTAL BIST: %d/%d passed\n", pass, total);
+            assert (pass == total && total >= 30);
+          '
+
+  package-verification:
+    name: Package metadata, tarball determinism & conformance tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Python verification suite
+        run: python tests/test_octave_package.py

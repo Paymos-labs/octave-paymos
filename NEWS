@@ -1,0 +1,37 @@
+Summary of important user-visible changes for paymos 1.0.0:
+-------------------------------------------------------------------
+
+ ** Initial release of the pure GNU Octave `paymos` package for the
+    Paymos custodial crypto payment gateway API.
+
+ ** Pure GNU Octave cryptography (zero C++ compilation or external
+    Octave Forge dependencies):
+      - RFC 6234 SHA-256 and RFC 2104 HMAC-SHA256
+      - RFC 4648 Base64 encoding and constant-time byte comparison
+      - Canonical `Authorization: HMAC-SHA256 {api_key}:{base64}` and
+        `X-Request-Timestamp` request signing (`paymos_sign_request`)
+      - Offline `X-Webhook-Signature` verifier (`paymos_verify_webhook`)
+        with multi-`v1=` rotation support, strict `t=` parsing, and
+        configurable replay tolerance (default 300 s)
+
+ ** HTTPS Merchant API client and endpoint helpers against the single
+    shared host `https://api.paymos.io` (for both Production and Sandbox):
+      - `paymos_client`, `paymos_request`
+      - `paymos_system_time` (`GET /v1/time`)
+      - `paymos_create_invoice` (`POST /v1/invoices`)
+      - `paymos_get_invoice` (`GET /v1/invoices/{id}`)
+      - `paymos_list_invoices` (`GET /v1/invoices`)
+      - `paymos_cancel_invoice` (`POST /v1/invoices/{id}/cancel`)
+      - `paymos_get_balances` (`GET /v1/balances`)
+
+ ** Built-in metadata and URL helpers:
+      - `paymos_checkout_url` (`https://checkout.paymos.io/invoice/{id}`)
+      - `paymos_assets`: 4 stablecoins (USDT, USDC, USD1, DAI; 2 decimals)
+        and gold-backed XAUT (6 decimals)
+      - `paymos_networks`: 13 deposit networks and 11 withdrawal networks
+        (NEAR and SUI deposit-only)
+      - `paymos_fiat_currencies`: 45 supported ISO 4217 fiat currencies
+        with exact minor units (0, 2, or 3 decimal places)
+
+ ** Built-in self-test (BIST) suite pinning all 20 Paymos SDK
+    conformance vectors for `pkg test paymos`.

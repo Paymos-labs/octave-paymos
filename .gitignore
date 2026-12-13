@@ -1,0 +1,8 @@
+*.tar.gz
+fntests.log
+__pycache__/
+*.pyc
+.pytest_cache/
+octave-workspace
+dist/
+build/

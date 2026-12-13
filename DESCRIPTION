@@ -1,0 +1,14 @@
+Name: paymos
+Version: 1.0.0
+Date: 2026-12-14
+Author: Alex Volkov <alex@paymos.io>
+Maintainer: Alex Volkov <alex@paymos.io>
+Title: Paymos crypto payment gateway SDK and webhook verifier
+Description: Pure GNU Octave client for the Paymos custodial crypto payment
+ gateway API (HMAC-SHA256 request signing, offline X-Webhook-Signature
+ verification, invoice and balance helpers, and asset/network/fiat metadata
+ for 4 stablecoins USDT/USDC/USD1/DAI and gold-backed XAUT across 13 networks).
+Categories: Finance, Internet
+License: GPLv3+
+Url: https://paymos.io/docs/server-sdks
+Depends: octave (>= 7.1.0)
